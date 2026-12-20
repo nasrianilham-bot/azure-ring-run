@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azure Ring Run — Flight Game</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #87c5e8;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: #fff; }
+  #scene { position: fixed; inset: 0; display: block; }
+  .hud { position: fixed; pointer-events: none; text-shadow: 0 1px 6px rgba(0,40,70,.55); }
+  #topbar { top: 14px; left: 0; right: 0; display: flex; justify-content: center; gap: 12px; }
+  .pill { background: rgba(6,42,74,.55); border: 1px solid rgba(255,255,255,.35);
+    border-radius: 999px; padding: 7px 18px; font-size: 17px; font-weight: 700;
+    letter-spacing: .06em; backdrop-filter: blur(4px); }
+  .pill b { color: #ffd75e; font-size: 20px; }
+  .pill small { display:block; font-size:10px; font-weight:600; letter-spacing:.22em; color:#bfe3ff; text-align:center;}
+  #gauges { left: 16px; bottom: 16px; display: flex; gap: 10px; align-items: flex-end; }
+  .gauge { background: rgba(6,42,74,.55); border: 1px solid rgba(255,255,255,.35);
+    border-radius: 14px; padding: 10px 14px; min-width: 108px; backdrop-filter: blur(4px); }
+  .gauge small { display:block; font-size:10px; letter-spacing:.22em; color:#bfe3ff; font-weight:700;}
+  .gauge span { font-size: 30px; font-weight: 800; line-height: 1.05; }
+  .gauge em { font-style: normal; font-size: 13px; color: #ffd75e; font-weight: 700; }
+  #horizon { width: 92px; height: 92px; border-radius: 50%; border: 2px solid rgba(255,255,255,.6);
+    box-shadow: 0 4px 18px rgba(0,40,70,.4); }
+  #mapwrap { right: 16px; bottom: 16px; text-align: center; }
+  #minimap { width: 150px; height: 150px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.55); box-shadow: 0 4px 18px rgba(0,40,70,.4);
+    background: rgba(10,80,130,.45); }
+  #mapwrap small { display:block; margin-top:4px; font-size:10px; letter-spacing:.22em; font-weight:700; color:#dff2ff;}
+  #ringmark { position: fixed; width: 46px; height: 46px; margin: -23px 0 0 -23px;
+    border: 3px solid #ffd75e; border-radius: 50%; pointer-events: none;
+    box-shadow: 0 0 14px rgba(255,200,60,.9), inset 0 0 10px rgba(255,200,60,.5); }
+  #ringmark::after { content: attr(data-dist); position: absolute; top: 48px; left: 50%;
+    transform: translateX(-50%); font-size: 12px; font-weight: 800; color: #ffd75e;
+    text-shadow: 0 1px 5px rgba(0,40,70,.8); white-space: nowrap; }
+  #cross { left: 50%; top: 50%; transform: translate(-50%,-50%); font-size: 22px; opacity: .85; }
+  #msg { left: 0; right: 0; top: 21%; text-align: center; font-size: 44px; font-weight: 900;
+    letter-spacing: .04em; color: #ffd75e; opacity: 0; transition: opacity .25s; }
+  #panel { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+    background: rgba(5,34,60,.72); border: 1px solid rgba(255,255,255,.4); border-radius: 20px;
+    padding: 18px 34px 16px; text-align: center; backdrop-filter: blur(6px);
+    box-shadow: 0 12px 40px rgba(0,30,60,.45); max-width: min(680px, 92vw); }
+  #panel h1 { font-size: 42px; font-weight: 900; letter-spacing: .05em; line-height: 1;
+    background: linear-gradient(180deg,#fff,#ffe9a8); -webkit-background-clip: text;
+    background-clip: text; color: transparent; }
+  #panel p { margin-top: 8px; font-size: 15px; color: #dff2ff; line-height: 1.45; }
+  #panel .keys { margin-top: 10px; font-size: 13px; color: #a9d6f5; line-height: 1.7; }
+  #panel kbd { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.45);
+    border-bottom-width: 3px; border-radius: 6px; padding: 1px 7px; font-family: inherit;
+    font-weight: 700; color: #fff; }
+  #startbtn { margin-top: 14px; pointer-events: auto; cursor: pointer; border: none;
+    background: linear-gradient(180deg,#ffc93e,#ff9d1c); color: #4a2a00; font-size: 20px;
+    font-weight: 900; letter-spacing: .08em; padding: 12px 46px; border-radius: 999px;
+    box-shadow: 0 6px 22px rgba(255,160,30,.55); }
+  #startbtn:hover { filter: brightness(1.07); }
+  .hidden { display: none !important; }
+  #fps { right: 14px; top: 14px; font-size: 12px; font-weight: 700; color: #dff2ff; opacity: .8; }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div class="hud" id="topbar">
+  <div class="pill"><small>SCORE</small><b id="score">0</b></div>
+  <div class="pill"><small>RINGS</small><b id="rings">0 / 12</b></div>
+  <div class="pill"><small>TIME</small><b id="time">90</b></div>
+  <div class="pill"><small>COMBO</small><b id="combo">x1</b></div>
+</div>
+
+<div class="hud" id="gauges">
+  <canvas id="horizon" width="184" height="184"></canvas>
+  <div class="gauge"><small>ALTITUDE</small><span id="alt">120</span> <em>m</em></div>
+  <div class="gauge"><small>AIRSPEED</small><span id="spd">180</span> <em>km/h</em></div>
+  <div class="gauge"><small>HEADING</small><span id="hdg">090</span><em>°</em></div>
+</div>
+
+<div class="hud" id="mapwrap">
+  <canvas id="minimap" width="300" height="300"></canvas>
+  <small>ISLAND MAP</small>
+</div>
+
+<div id="ringmark"></div>
+<div class="hud" id="cross">+</div>
+<div class="hud" id="msg"></div>
+<div class="hud" id="fps"></div>
+
+<div id="panel">
+  <h1>AZURE RING RUN</h1>
+  <p>Thread every golden ring over the island before the clock runs out.
+     Chain rings quickly to build your combo — and mind the mountains.</p>
+  <div class="keys">
+    <kbd>Mouse</kbd> steer &nbsp; <kbd>W</kbd>/<kbd>S</kbd> throttle &nbsp;
+    <kbd>A</kbd>/<kbd>D</kbd> bank &nbsp; <kbd>Space</kbd> boost<br>
+    <kbd>C</kbd> camera &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>P</kbd> pause &nbsp; <kbd>M</kbd> sound
+  </div>
+  <button id="startbtn">TAKE OFF</button>
+</div>
+
+<script src="bundle.js"></script>
+</body>
+</html>

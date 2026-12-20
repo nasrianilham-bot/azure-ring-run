@@ -1,0 +1,19 @@
+{
+  "description": "Original offline flight game: thread golden rings over a procedural island.",
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "^0.187.0"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "license": "MIT",
+  "name": "azure-ring-run",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/game.js --bundle --minify --format=iife --outfile=game/bundle.js",
+    "dossier": "node main.ts"
+  },
+  "version": "1.0.0",
+  "type": "module"
+}

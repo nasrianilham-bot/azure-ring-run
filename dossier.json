@@ -1,0 +1,73 @@
+{
+  "title": "Azure Ring Run",
+  "kind": "flight-game",
+  "summary": "Original offline flight game: thread 12 golden rings over a procedural island in a desktop browser, keyboard and mouse, chase and cockpit cameras, full HUD with altitude, airspeed, heading and minimap.",
+  "play": "game/index.html",
+  "screenshots": [
+    "screenshots/01-chase-ring-ahead.png",
+    "screenshots/02-threading-the-ring.png",
+    "screenshots/03-boost-over-coast.png",
+    "screenshots/04-island-and-runway.png"
+  ],
+  "controls": [
+    "mouse steer",
+    "W/S throttle",
+    "A/D bank",
+    "Space boost",
+    "C camera",
+    "R restart"
+  ],
+  "network": "none at runtime; all assets procedural and bundled",
+  "files": [
+    {
+      "path": "game/index.html",
+      "bytes": 5831,
+      "sha256": "290401cec713e0413ed4b6f678afd15c361767aad33a84efe1a251abe31a3ea6"
+    },
+    {
+      "path": "game/bundle.js",
+      "bytes": 599946,
+      "sha256": "4490b50371946d95581af37f0e52174def3bd084d341f4d19182faffe095bfcc"
+    },
+    {
+      "path": "game/game.js",
+      "bytes": 30319,
+      "sha256": "a8f1f29d7499bed8788c75d85332476bf832dc77a1fb61d89f501616b7e2de94"
+    },
+    {
+      "path": "src/game.js",
+      "bytes": 30319,
+      "sha256": "a8f1f29d7499bed8788c75d85332476bf832dc77a1fb61d89f501616b7e2de94"
+    },
+    {
+      "path": "screenshots/01-chase-ring-ahead.png",
+      "bytes": 636592,
+      "sha256": "92e8864a87ed3171e4ddf32a0fe7487a71d5f859937202b088a69eb8dfefc937"
+    },
+    {
+      "path": "screenshots/02-threading-the-ring.png",
+      "bytes": 561484,
+      "sha256": "12c5b0c82ecd68b1d04ebdb89bce93ecbfcbd4e883ebd3ea27ec19cdcf1de7b8"
+    },
+    {
+      "path": "screenshots/03-boost-over-coast.png",
+      "bytes": 480991,
+      "sha256": "b29f4f76517e13d169400575ea64ce54dd0960327409c242122e7813ac2e6912"
+    },
+    {
+      "path": "screenshots/04-island-and-runway.png",
+      "bytes": 597697,
+      "sha256": "6e4c53876ac3030eee9ed38dbeb8f216bcac56f91bf6f919e3d47ab20e8f9ad1"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2711,
+      "sha256": "8b9538c1574fdca3a6092f749275274a245596aaa38b4fa5ca0cfe1f543527f4"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1084,
+      "sha256": "44170cfcbcb52592d0aee387294e65049a2024a6ecaef7dd19dd25001824b5c0"
+    }
+  ]
+}
